@@ -93,6 +93,30 @@ async function loadAdmin() {
   }
 }
 
+$("adminReviews").onclick = async e => {
+  const approve = e.target.closest("[data-approve-review]");
+  const reject = e.target.closest("[data-reject-review]");
+
+  if (!approve && !reject) return;
+
+  const button = approve || reject;
+  const status = approve ? "approved" : "rejected";
+
+  try {
+    await api("/api/admin/reviews/" + button.dataset.approveReview ||
+      "/api/admin/reviews/" + button.dataset.rejectReview, {
+      method: "PATCH",
+      body: JSON.stringify({status})
+    });
+
+    toast("Review " + status + ".");
+    await loadAdmin();
+    await loadReviews();
+  } catch (err) {
+    toast(err.message);
+  }
+};
+
 // CUSTOMER REVIEWS
 async function loadReviews() {
   try {
