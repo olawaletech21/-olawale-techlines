@@ -3,8 +3,14 @@ const $=id=>document.getElementById(id);
 const naira=kobo=>"₦"+(Number(kobo)/100).toLocaleString("en-NG",{maximumFractionDigits:0});
 function toast(msg){$("toast").textContent=msg;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",4000)}
 async function api(url,opts={}){const headers={"Content-Type":"application/json",...(opts.headers||{})};if(token)headers.Authorization="Bearer "+token;const r=await fetch(url,{...opts,headers});const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.error||"Something went wrong");return data}
-async function loadListings(){try{listings=await api("/api/listings")}catch(e){toast(e.message)}renderListings()}
-function renderListings(){
+async function loadListings(){
+  try {
+    listings = await api("/api/listings");
+  } catch(e) {
+    toast(e.message);
+  }
+  renderListings();
+}
  const term=$("search").value.toLowerCase(),country=$("country").value,service=$("service").value;
  const rows=listings.filter(x=>(x.country+" "+x.service).toLowerCase().includes(term)&&(!country||x.country===country)&&(!service||x.service===service));
  $("country").innerHTML='<option value="">All countries</option>'+[...new Set(listings.map(x=>x.country))].sort().map(x=>`<option>${esc(x)}</option>`).join("");$("country").value=country;
