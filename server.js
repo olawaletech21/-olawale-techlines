@@ -79,15 +79,8 @@ if (adminEmail && adminPassword) {
       "UPDATE users SET role='admin' WHERE email=?"
     ).run(adminEmail);
   } else {
-    const hash = bcrypt.hashSync(adminPassword, 12);
-    db.prepare(
-      "INSERT INTO users(name,email,password_hash,role) VALUES(?,?,?,'admin')"
-    ).run(
-      process.env.ADMIN_NAME || "Administrator",
-      adminEmail,
-      hash
-    );
-  }
+const listingCount = db.prepare("SELECT COUNT(*) AS n FROM listings").get().n;    
+
 }
   const hash = bcrypt.hashSync(adminPassword, 12);
   db.prepare("INSERT INTO users(name,email,password_hash,role) VALUES(?,?,?,'admin')")
