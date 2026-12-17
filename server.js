@@ -320,5 +320,63 @@ app.patch("/api/admin/orders/:id/fulfil", auth, adminOnly, (req,res) => {
   res.json({ok:true});
 });
 
+// CUSTOMER REVIEWS
+app.get("/api/reviews", (req,res) => {
+  const reviews = db.prepare(`
+    SELECT r.id, r.rating, r.comment, r.created_at, u.name AS customer_name
+    FROM reviews r
+    JOIN users u ON u.id = r.user_id
+    WHERE r.status = 'approved'
+    ORDER BY r.id DESC
+  `).all();
+  res.json(reviews);
+});
+
+app.post("/api/reviews", auth, (req,res) => {
+  const rating = Number(req.body.rating);
+  const comment = cleanText(req.body.comment, 1000);
+
+  if (!Number.isInteger(rating) || rating < 1 || rating > 5)
+    return res.status(400).json({error:"Choose a rating from 1 to 5."});
+
+  if (!comment || comment.length < 10)
+    return res.status(400).json({error:"Your review must contain at least 10 characters."});
+
+  const result = db.prepare(`
+    INSERT INTO reviews(user_id, rating, comment)
+    VALUES(?,?,?)
+  `).run(req.auth.sub, rating, comment);
+
+  res.status(201).json({ok:true, id:result.lastInsertRowid,
+    message:"Your review has been submitted for approval."});
+});
+
+// ADMIN REVIEW MANAGEMENT
+app.get("/api/admin/reviews", auth, adminOnly, (req,res) => {
+  const reviews = db.prepare(`
+    SELECT r.*, u.name AS customer_name, u.email AS customer_email
+    FROM reviews r
+    JOIN users u ON u.id = r.user_id
+    ORDER BY r.id DESC
+  `).all();
+  res.json(reviews);
+});
+
+app.patch("/api/admin/reviews/:id", auth, adminOnly, (req,res) => {
+  const status = req.body.status;
+
+  if (!["approved","rejected"].includes(status))
+    return res.status(400).json({error:"Invalid review status."});
+
+  const result = db.prepare(
+    "UPDATE reviews SET status=? WHERE id=?"
+  ).run(status, Number(req.params.id));
+
+  if (!result.changes)
+    return res.status(404).json({error:"Review not found."});
+
+  res.json({ok:true});
+});
+      
 app.get("*", (req,res) => res.sendFile(path.join(__dirname,"index.html")));
 app.listen(PORT,() => console.log(`Olawale Techlines running at ${BASE_URL}`));
