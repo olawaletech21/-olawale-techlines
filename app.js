@@ -125,7 +125,71 @@ function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&l
 $("search").oninput=renderListings;$("country").onchange=renderListings;$("service").onchange=renderListings;
 $("listings").onclick=async e=>{const b=e.target.closest("[data-buy]");if(!b)return;if(!user){toast("Please create an account or log in before ordering.");$("account").scrollIntoView({behavior:"smooth"});return}try{b.disabled=true;b.textContent="Starting…";const result=await api("/api/payments/initialize",{method:"POST",body:JSON.stringify({listingId:Number(b.dataset.buy)})});location.href=result.authorizationUrl}catch(err){toast(err.message);b.disabled=false;b.textContent="Buy now →"}};
 document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{mode=b.dataset.mode;document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("active",x===b));$("nameWrap").hidden=mode!=="register";$("authForm").elements.password.autocomplete=mode==="login"?"current-password":"new-password"});
-$("authForm").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),body=Object.fromEntries(f.entries());try{const result=await api("/api/auth/"+(mode==="register"?"register":"login"),{method:"POST",body:JSON.stringify(body)});token=result.token;localStorage.setItem("ot_token",token);user=result.user;updateAccount();toast("Welcome, "+user.name);await loadOrders();if(user.role==="admin")await loadAdmin()}catch(err){toast(err.message)}};
+$("authForm").onsubmit=async e=>{
+  e.preventDefault();
+
+  const f=new FormData(e.target);
+  const body=Object.fromEntries(f.entries());
+
+  try {
+    if(mode==="register") {
+      const email=String(body.email||"").trim().toLowerCase();
+
+      if(!e.target.dataset.pendingEmail) {
+        const result=await api("/api/auth/send-code",{
+          method:"POST",
+          body:JSON.stringify({
+            name:body.name,
+            email:email,
+            password:body.password
+          })
+        });
+
+        e.target.dataset.pendingEmail=email;
+        $("verificationWrap").hidden=false;
+        $("verificationCode").required=true;
+        toast(result.message);
+        return;
+      }
+
+      const result=await api("/api/auth/verify-code",{
+        method:"POST",
+        body:JSON.stringify({
+          email:e.target.dataset.pendingEmail,
+          code:$("verificationCode").value.trim()
+        })
+      });
+
+      token=result.token;
+      localStorage.setItem("ot_token",token);
+      user=result.user;
+      delete e.target.dataset.pendingEmail;
+      $("verificationWrap").hidden=true;
+      $("verificationCode").required=false;
+      updateAccount();
+      toast("Welcome, "+user.name);
+      await loadOrders();
+      if(user.role==="admin") await loadAdmin();
+      return;
+    }
+
+    const result=await api("/api/auth/login",{
+      method:"POST",
+      body:JSON.stringify(body)
+    });
+
+    token=result.token;
+    localStorage.setItem("ot_token",token);
+    user=result.user;
+    updateAccount();
+    toast("Welcome, "+user.name);
+    await loadOrders();
+    if(user.role==="admin") await loadAdmin();
+
+  } catch(err) {
+    toast(err.message);
+  }
+};
 $("logout").onclick=()=>{token="";user=null;localStorage.removeItem("ot_token");updateAccount();$("ordersSection").hidden=true;$("adminSection").hidden=true;toast("You have logged out.")};
 function updateAccount(){if(user){$("accountTitle").textContent="Welcome, "+user.name;$("accountMessage").textContent=user.email+" · "+user.role;$("authBox").hidden=true;$("logout").hidden=false;$("ordersSection").hidden=false;$("adminTab").hidden=user.role!=="admin"}else{$("accountTitle").textContent="Your account";$("accountMessage").textContent="Create an account or log in to place an order and see your order history.";$("authBox").hidden=false;$("logout").hidden=true;$("adminTab").hidden=true}}
 async function loadOrders(){if(!user)return;try{const rows=await api("/api/orders");$("orders").innerHTML=rows.map(o=>`<div class="order-row"><span><b>${esc(o.country)} · ${esc(o.service)}</b><br>Ref: ${esc(o.reference)} · ${naira(o.amount_kobo)}</span><span class="status">${esc(o.status)}</span></div>`).join("")||"No orders yet."}catch(e){toast(e.message)}}
