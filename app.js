@@ -264,3 +264,5 @@ $("reviewForm").onsubmit = async e => {
 };
 
 loadReviews();
+loadListings();
+updateAccount();
