@@ -63,9 +63,21 @@ CREATE TABLE IF NOT EXISTS orders (
   paid_at TEXT,
   fulfilled_at TEXT,
   FOREIGN KEY(user_id) REFERENCES users(id),
+  
   FOREIGN KEY(listing_id) REFERENCES listings(id)
 );
+
+CREATE TABLE IF NOT EXISTS reviews (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,
+  rating INTEGER NOT NULL CHECK(rating BETWEEN 1 AND 5),
+  comment TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending',
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY(user_id) REFERENCES users(id)
+);
 `);
+
 
 const adminEmail = (process.env.ADMIN_EMAIL || "").trim().toLowerCase();
 const adminPassword = process.env.ADMIN_PASSWORD || "";
