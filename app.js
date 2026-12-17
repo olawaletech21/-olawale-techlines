@@ -143,6 +143,7 @@ document.querySelectorAll("[data-mode]").forEach(b=>{
       ?"Create account"
       :"Login";
   };
+  });
 $("authForm").onsubmit=async e=>{
   e.preventDefault();
 
