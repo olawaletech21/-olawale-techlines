@@ -145,7 +145,19 @@
 ‎      <label>Password
 ‎        <input name="password" type="password" required minlength="10" autocomplete="current-password">
 ‎      </label>
-‎
+‎<div id="verificationWrap" hidden>
+  <label>
+    Email verification code
+    <input
+      id="verificationCode"
+      type="text"
+      inputmode="numeric"
+      maxlength="6"
+      autocomplete="one-time-code"
+      placeholder="Enter your 6-digit code"
+    >
+  </label>
+</div>
 ‎      <button class="cta" type="submit">Continue →</button>
 ‎    </form>
 ‎
