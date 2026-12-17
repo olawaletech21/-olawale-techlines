@@ -91,7 +91,7 @@ if (listingCount === 0) {
 
 app.use(helmet({ contentSecurityPolicy: false }));
 app.use(express.json({ limit: "20kb" }));
-app.use(express.static(path.join(__dirname, "public")));
+app.use(express.static(__dirname));
 app.use("/api/auth", rateLimit({ windowMs: 15 * 60 * 1000, limit: 30 }));
 app.use("/api/payments", rateLimit({ windowMs: 15 * 60 * 1000, limit: 25 }));
 
