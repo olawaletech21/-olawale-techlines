@@ -1,123 +1,307 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Olawale Techlines</title><link rel="stylesheet" href="styles.css"></head>
-<body> <img src="file_000000000b248211822ebeb6146d7e66.png" alt="OLAWALE TECHLINES Logo" class="logo">
-<section class="hero">
-    <h1>WELCOME TO OLAWALE TECHLINES</h1>
-    <h3>Your Trusted Tech Partner</h3>
-    <p>Get reliable OTP numbers and digital services with ease.</p>
-    <a href="#services" class="btn">BUY OTP NOW</a>
-</section>
-<section id="services" class="services">
-    <h2>OUR SERVICES</h2>
-    <p>Reliable digital services you can trust.</p>
-
-    <div class="service-card">
-        <h3>OTP NUMBERS</h3>
-        <p>Get numbers for supported online verification services.</p>
-    </div>
-
-    <div class="service-card">
-        <h3>VIRTUAL NUMBERS</h3>
-        <p>Access virtual numbers for supported services.</p>
-    </div>
-
-    <div class="service-card">
-        <h3>FAST SERVICE</h3>
-        <p>Enjoy convenient and reliable order processing.</p>
-    </div>
-
-    <div class="service-card">
-        <h3>CUSTOMER SUPPORT</h3>
-        <p>We're here to help with your orders and questions.</p>
-    </div>
-</section>
-<nav class="main-nav">
-    <a href="/" class="nav-brand">OLAWALE TECHLINES</a>
-
-    <div class="nav-links">
-        <a href="/">Home</a>
-        <a href="#services">Services</a>
-        <a href="#services">Buy OTP</a>
-        <a href="#support">Support</a><a href="#account">My Account</a>
-    </div>
-</nav>
-    
-    
-  
-<header><a class="logo" href="/">OT <span>OLAWALE <b>TECHLINES</b></span></a><nav><a href="#numbers">Numbers</a><a href="#how">How it works</a><a href="#account">My account</a></nav><button id="adminTab" class="ghost" hidden>Admin</button></header>
-<main>
-<section class="hero"><div><small>CONNECT ANYWHERE, STAY AHEAD</small><h1>Virtual numbers<br><i>from around the world.</i></h1><p>Browse available country and service listings. Orders are fulfilled manually after successful payment confirmation.</p><a class="cta" href="#numbers">Explore numbers →</a><p class="micro">Secure checkout powered by Paystack · Manual fulfilment</p></div><div class="hero-graphic"><div class="phone">☎<strong>GLOBAL</strong><small>VIRTUAL NUMBERS</small></div><span class="bubble usa">🇺🇸 USA</span><span class="bubble uk">🇬🇧 UK</span></div></section>
-<section class="section" id="numbers"><div class="section-title"><div><small>NUMBER MARKETPLACE</small><h2>Available listings</h2><p>Inventory is updated by our team. Availability is confirmed before fulfilment.</p></div><span class="pill">● Live catalogue</span></div><div class="filters"><input id="search" placeholder="Search country or service"><select id="country"><option value="">All countries</option></select><select id="service"><option value="">All services</option></select></div><div id="listings" class="cards"></div><p id="empty" hidden>No stock available for this selection. Please check back later.</p></section>
-<section class="how" id="how"><small>HOW IT WORKS</small><h2>Easy, clear ordering</h2><div class="steps"><article><b>01</b><h3>Create an account</h3><p>Register or log in to keep track of your orders.</p></article><article><b>02</b><h3>Pay securely</h3><p>Pay through Paystack. Payment is checked on our server.</p></article><article><b>03</b><h3>Manual fulfilment</h3><p>Our team confirms the order and updates its status.</p></article></div></section>
-<section class="account" id="account"><div><small>CUSTOMER AREA</small><h2 id="accountTitle">Your account</h2><p id="accountMessage">Create an account or log in to place an order and see your order history.</p></div><div id="authBox" class="auth-box"><div class="tabs"><button class="active" data-mode="login">Log in</button><button data-mode="register">Create account</button></div><form id="authForm"><div id="nameWrap" hidden><label>Your name<input name="name" autocomplete="name"></label></div><label>Email<input name="email" type="email" required autocomplete="email"></label><label>Password<input name="password" type="password" required minlength="10" autocomplete="current-password"></label><button class="cta" type="submit">Continue</button></form><button id="logout" class="ghost" hidden>Log out</button></div></section>
-<section class="orders" id="ordersSection" hidden><div class="section-title"><div><small>ORDER HISTORY</small><h2>Your orders</h2></div><button class="ghost" id="refreshOrders">Refresh</button></div><div id="orders"></div></section>
-<section class="admin" id="adminSection" hidden><div class="section-title"><div><small>PRIVATE ADMIN AREA</small><h2>Store management</h2><p>Only administrator accounts can access these controls.</p></div></div><div class="dashboard-stats">
-    <div class="stat-card">
-        <h3>Total Orders</h3>
-        <p id="totalOrders">0</p>
-    </div>
-    <div class="stat-card">
-        <h3>Available Stock</h3>
-        <p id="totalStock">0</p>
-    </div>
-    <div class="stat-card">
-        <h3>Active Listings</h3>
-        <p id="activeListings">0</p>
-    </div>
-    <div class="stat-card">
-        <h3>Pending Orders</h3>
-        <p id="pendingOrders">0</p>
-    </div>
-</div><div class="admin-grid"><form id="addListing" class="panel"><h3>Add inventory</h3><label>Country<input name="country" required placeholder="United States"></label><label>Flag<input name="flag" placeholder="🇺🇸"></label><label>Service<input name="service" required placeholder="WhatsApp"></label><label>Price in naira<input name="priceNaira" type="number" min="1" step="1" required></label><label>Available quantity<input name="quantity" type="number" min="0" step="1" required></label><button class="cta">Add listing</button></form><div class="panel"><h3>Inventory</h3><div id="adminInventory"></div></div></div><div class="panel"><h3>Orders to fulfil</h3><div id="adminOrders"></div></div><div class="panel">
-    <h3>Customer Reviews</h3>
-    <p>Approve or reject customer feedback.</p>
-    <div id="adminReviews">Loading reviews...</div>
-    </div></section>
-</main><footer><b>OLAWALE TECHLINES</b><span>Connect anywhere, stay ahead.</span><span>© <span id="year"></span></span></footer><div id="toast" role="status"></div><script src="app.js"></script></body>
-
-<section id="reviews" class="reviews">
-    <h2>CUSTOMER REVIEWS</h2>
-    <p>We value your feedback. Share your experience with OLAWALE TECHLINES.</p>
-
-    <div id="customerReviews">
-        Loading reviews...
-    </div>
-
-    <div class="review-form">
-        <h3>WRITE A REVIEW</h3>
-        <p>Log in to your account to share your experience.</p>
-
-        <form id="reviewForm">
-            <label>Your star rating</label>
-            <select name="rating" required>
-                <option value="">Choose a rating</option>
-                <option value="5">⭐⭐⭐⭐⭐ - Excellent</option>
-                <option value="4">⭐⭐⭐⭐ - Very good</option>
-                <option value="3">⭐⭐⭐ - Good</option>
-                <option value="2">⭐⭐ - Fair</option>
-                <option value="1">⭐ - Poor</option>
-            </select>
-
-            <label>Your review</label>
-            <textarea name="comment" minlength="10" maxlength="1000"
-                placeholder="Tell us about your experience..." required></textarea>
-
-            <button type="submit">SUBMIT REVIEW</button>
-        </form>
-    </div>
-</section>
-    
-<section id="support" class="support">
-    <h2>CUSTOMER SUPPORT</h2>
-    <p>We're always here to help you!</p>
-    <h3>24/7 SUPPORT AVAILABLE</h3>
-    <p>Have questions or need assistance with an order? Contact our support team anytime.</p>
-    
-<a href="https://wa.me/2347120238195?text=Hello%20OLAWALE%20TECHLINES%2C%20I%20need%20assistance%20with%20your%20services." class="btn" target="_blank" rel="noopener">
-    CHAT WITH US ON WHATSAPP
-</a>
-    
-    <p>We're available around the clock to assist you.</p>
-</section>
-    
-</html>
+<!DOCTYPE html>
+‎<html lang="en">
+‎<head>
+‎  <meta charset="UTF-8">
+‎  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+‎  <meta name="theme-color" content="#ffffff">
+‎  <title>OLAWALE TECHLINES | Global Virtual Numbers</title>
+‎  <meta name="description" content="Reliable virtual numbers and digital services from OLAWALE TECHLINES.">
+‎  <link rel="stylesheet" href="styles.css">
+‎  <link rel="preconnect" href="https://fonts.googleapis.com">
+‎  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+‎  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+‎</head>
+‎<body>
+‎
+‎<header class="site-header">
+‎  <a class="logo" href="/">
+‎    <img src="file_000000000b248211822ebeb6146d7e66.png" alt="OLAWALE TECHLINES">
+‎    <span>OLAWALE <b>TECHLINES</b></span>
+‎  </a>
+‎
+‎  <nav>
+‎    <a href="/">Home</a>
+‎    <a href="#numbers">Marketplace</a>
+‎    <a href="#how">How it works</a>
+‎    <a href="#reviews">Reviews</a>
+‎    <a href="#support">Support</a>
+‎  </nav>
+‎
+‎  <div class="header-actions">
+‎    <a href="#account" class="ghost">My Account</a>
+‎    <button id="adminTab" class="ghost" hidden>Admin</button>
+‎  </div>
+‎</header>
+‎
+‎<main>
+‎
+‎<section class="hero">
+‎  <div class="hero-content">
+‎    <span class="eyebrow">YOUR GLOBAL DIGITAL PARTNER</span>
+‎    <h1>Connect to the world.<br><span>Without limits.</span></h1>
+‎    <p>Discover reliable virtual numbers and digital services with a simple, convenient ordering experience.</p>
+‎
+‎    <div class="hero-actions">
+‎      <a href="#numbers" class="cta">Explore marketplace →</a>
+‎      <a href="#how" class="secondary-link">How it works</a>
+‎    </div>
+‎
+‎    <div class="hero-note">Reliable service · Easy ordering · Customer support</div>
+‎  </div>
+‎
+‎  <div class="hero-graphic">
+‎    <div class="hero-card">
+‎      <span class="phone-icon">☎</span>
+‎      <h3>GLOBAL CONNECT</h3>
+‎      <p>Your connection to digital services.</p>
+‎      <div class="country-chip">🇺🇸 United States</div>
+‎      <div class="country-chip">🇬🇧 United Kingdom</div>
+‎      <div class="country-chip">🌍 More countries</div>
+‎    </div>
+‎    <span class="floating-tag">GLOBAL ACCESS</span>
+‎  </div>
+‎</section>
+‎
+‎<section class="trust-strip">
+‎  <div><b>01</b><span>Easy ordering</span></div>
+‎  <div><b>02</b><span>Global options</span></div>
+‎  <div><b>03</b><span>Customer support</span></div>
+‎</section>
+‎
+‎<section class="section marketplace" id="numbers">
+‎  <div class="section-title">
+‎    <div>
+‎      <span class="eyebrow">OUR MARKETPLACE</span>
+‎      <h2>Find your virtual number.</h2>
+‎      <p>Explore available countries and services.</p>
+‎    </div>
+‎    <span class="pill">● Available listings</span>
+‎  </div>
+‎
+‎  <div class="filters">
+‎    <input id="search" placeholder="Search country or service">
+‎    <select id="country">
+‎      <option value="">All countries</option>
+‎    </select>
+‎    <select id="service">
+‎      <option value="">All services</option>
+‎    </select>
+‎  </div>
+‎
+‎  <div id="listings" class="cards"></div>
+‎  <p id="empty" hidden>No stock available for this selection. Please check back later.</p>
+‎</section>
+‎
+‎<section class="how" id="how">
+‎  <span class="eyebrow">SIMPLE PROCESS</span>
+‎  <h2>How it works</h2>
+‎  <p class="section-description">Getting started is simple and straightforward.</p>
+‎
+‎  <div class="steps">
+‎    <article>
+‎      <b>01</b>
+‎      <h3>Create your account</h3>
+‎      <p>Register or log in to manage your orders.</p>
+‎    </article>
+‎
+‎    <article>
+‎      <b>02</b>
+‎      <h3>Choose your service</h3>
+‎      <p>Browse available listings and select what you need.</p>
+‎    </article>
+‎
+‎    <article>
+‎      <b>03</b>
+‎      <h3>Order confirmation</h3>
+‎      <p>Follow the available payment and fulfilment instructions.</p>
+‎    </article>
+‎  </div>
+‎</section>
+‎
+‎<section class="account" id="account">
+‎  <div>
+‎    <span class="eyebrow">CUSTOMER ACCOUNT</span>
+‎    <h2 id="accountTitle">Welcome to your account.</h2>
+‎    <p id="accountMessage">Create an account or log in to manage your orders.</p>
+‎  </div>
+‎
+‎  <div id="authBox" class="auth-box">
+‎    <div class="tabs">
+‎      <button class="active" data-mode="login">Log in</button>
+‎      <button data-mode="register">Create account</button>
+‎    </div>
+‎
+‎    <form id="authForm">
+‎      <div id="nameWrap" hidden>
+‎        <label>Your name
+‎          <input name="name" autocomplete="name">
+‎        </label>
+‎      </div>
+‎
+‎      <label>Email address
+‎        <input name="email" type="email" required autocomplete="email">
+‎      </label>
+‎
+‎      <label>Password
+‎        <input name="password" type="password" required minlength="10" autocomplete="current-password">
+‎      </label>
+‎
+‎      <button class="cta" type="submit">Continue →</button>
+‎    </form>
+‎
+‎    <button id="logout" class="ghost" hidden>Log out</button>
+‎  </div>
+‎</section>
+‎
+‎<section class="orders" id="ordersSection" hidden>
+‎  <div class="section-title">
+‎    <div>
+‎      <span class="eyebrow">YOUR ACTIVITY</span>
+‎      <h2>Your orders</h2>
+‎    </div>
+‎    <button class="ghost" id="refreshOrders">Refresh</button>
+‎  </div>
+‎
+‎  <div id="orders"></div>
+‎</section>
+‎
+‎<section class="admin" id="adminSection" hidden>
+‎  <div class="section-title">
+‎    <div>
+‎      <span class="eyebrow">PRIVATE ADMIN AREA</span>
+‎      <h2>Store management</h2>
+‎      <p>Only administrator accounts can access these controls.</p>
+‎    </div>
+‎  </div>
+‎
+‎  <div class="dashboard-stats">
+‎    <div class="stat-card">
+‎      <h3>Total Orders</h3>
+‎      <p id="totalOrders">0</p>
+‎    </div>
+‎
+‎    <div class="stat-card">
+‎      <h3>Available Stock</h3>
+‎      <p id="totalStock">0</p>
+‎    </div>
+‎
+‎    <div class="stat-card">
+‎      <h3>Active Listings</h3>
+‎      <p id="activeListings">0</p>
+‎    </div>
+‎
+‎    <div class="stat-card">
+‎      <h3>Pending Orders</h3>
+‎      <p id="pendingOrders">0</p>
+‎    </div>
+‎  </div>
+‎
+‎  <div class="admin-grid">
+‎    <form id="addListing" class="panel">
+‎      <h3>Add inventory</h3>
+‎
+‎      <label>Country
+‎        <input name="country" required placeholder="United States">
+‎      </label>
+‎
+‎      <label>Flag
+‎        <input name="flag" placeholder="🇺🇸">
+‎      </label>
+‎
+‎      <label>Service
+‎        <input name="service" required placeholder="WhatsApp">
+‎      </label>
+‎
+‎      <label>Price in naira
+‎        <input name="priceNaira" type="number" min="1" step="1" required>
+‎      </label>
+‎
+‎      <label>Available quantity
+‎        <input name="quantity" type="number" min="0" step="1" required>
+‎      </label>
+‎
+‎      <button class="cta" type="submit">Add listing</button>
+‎    </form>
+‎
+‎    <div class="panel">
+‎      <h3>Inventory</h3>
+‎      <div id="adminInventory"></div>
+‎    </div>
+‎  </div>
+‎
+‎  <div class="panel">
+‎    <h3>Orders to fulfil</h3>
+‎    <div id="adminOrders"></div>
+‎  </div>
+‎
+‎  <div class="panel">
+‎    <h3>Customer Reviews</h3>
+‎    <p>Approve or reject customer feedback.</p>
+‎    <div id="adminReviews">Loading reviews...</div>
+‎  </div>
+‎</section>
+‎
+‎<section class="reviews section" id="reviews">
+‎  <span class="eyebrow">CUSTOMER FEEDBACK</span>
+‎  <h2>What our customers say</h2>
+‎  <p>We value your feedback and experience.</p>
+‎
+‎  <div id="customerReviews">Loading reviews...</div>
+‎
+‎  <div class="review-form panel">
+‎    <h3>Share your experience</h3>
+‎    <p>Log in to your account to submit a review.</p>
+‎
+‎    <form id="reviewForm">
+‎      <label>Your star rating</label>
+‎      <select name="rating" required>
+‎        <option value="">Choose a rating</option>
+‎        <option value="5">⭐⭐⭐⭐⭐ - Excellent</option>
+‎        <option value="4">⭐⭐⭐⭐ - Very good</option>
+‎        <option value="3">⭐⭐⭐ - Good</option>
+‎        <option value="2">⭐⭐ - Fair</option>
+‎        <option value="1">⭐ - Poor</option>
+‎      </select>
+‎
+‎      <label>Your review</label>
+‎      <textarea name="comment" minlength="10" maxlength="1000" placeholder="Tell us about your experience..." required></textarea>
+‎
+‎      <button class="cta" type="submit">Submit review</button>
+‎    </form>
+‎  </div>
+‎</section>
+‎
+‎<section class="support section" id="support">
+‎  <span class="eyebrow">WE ARE HERE TO HELP</span>
+‎  <h2>Need assistance?</h2>
+‎  <p>Have questions about our services or an order? Contact our support team.</p>
+‎
+‎  <a href="https://wa.me/2347120238195?text=Hello%20OLAWALE%20TECHLINES%2C%20I%20need%20assistance%20with%20your%20services."
+‎     class="cta" target="_blank" rel="noopener">
+‎    Chat with us on WhatsApp →
+‎  </a>
+‎</section>
+‎
+‎</main>
+‎
+‎<footer>
+‎  <div class="footer-brand">
+‎    <b>OLAWALE TECHLINES</b>
+‎    <p>Your trusted digital services partner.</p>
+‎  </div>
+‎
+‎  <div class="footer-links">
+‎    <a href="#numbers">Marketplace</a>
+‎    <a href="#account">My Account</a>
+‎    <a href="#reviews">Reviews</a>
+‎    <a href="#support">Support</a>
+‎  </div>
+‎
+‎  <p>© <span id="year">2026</span> OLAWALE TECHLINES. All rights reserved.</p>
+‎</footer>
+‎
+‎<div id="toast" role="status"></div>
+‎
+‎<script src="app.js"></script>
+‎</body>
+‎</html>
