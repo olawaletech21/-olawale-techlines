@@ -45,19 +45,28 @@ async function loadListings(){
   } catch(e) {
     toast(e.message);
   }
-  function renderListings(){
+  
+async function loadListings(){
+  try {
+    listings = await api("/api/listings");
+  } catch(e) {
+    toast(e.message);
+  }
+  renderListings();
+}
+
+function renderListings(){
   const term=$("search").value.toLowerCase();
   const country=$("country").value;
   const service=$("service").value;
 
-  const countryOptions = [...catalogCountries]
-    .sort((a,b)=>a[0].localeCompare(b[0]));
-
   $("country").innerHTML =
     '<option value="">All countries</option>' +
-    countryOptions.map(([name,flag]) =>
-      `<option value="${esc(name)}">${flag} ${esc(name)}</option>`
-    ).join("");
+    [...catalogCountries]
+      .sort((a,b)=>a[0].localeCompare(b[0]))
+      .map(([name,flag]) =>
+        `<option value="${esc(name)}">${flag} ${esc(name)}</option>`
+      ).join("");
 
   $("country").value=country;
 
@@ -116,7 +125,8 @@ async function loadListings(){
   }
 
   $("empty").hidden=true;
-  }
+}
+  
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 $("search").oninput=renderListings;$("country").onchange=renderListings;$("service").onchange=renderListings;
 $("listings").onclick=async e=>{const b=e.target.closest("[data-buy]");if(!b)return;if(!user){toast("Please create an account or log in before ordering.");$("account").scrollIntoView({behavior:"smooth"});return}try{b.disabled=true;b.textContent="Starting…";const result=await api("/api/payments/initialize",{method:"POST",body:JSON.stringify({listingId:Number(b.dataset.buy)})});location.href=result.authorizationUrl}catch(err){toast(err.message);b.disabled=false;b.textContent="Buy now →"}};
