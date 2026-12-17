@@ -154,3 +154,46 @@ footer {
 .support p {
     color: #c5d8f0;
 }
+
+.main-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding: 18px 20px;
+    background: #080f20;
+    border-bottom: 2px solid #087cff;
+}
+
+.nav-brand {
+    color: #168cff;
+    font-weight: 900;
+    font-size: 18px;
+}
+
+.nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+}
+
+.nav-links a {
+    color: white;
+    font-weight: bold;
+}
+
+.nav-links a:hover {
+    color: #168cff;
+}
+
+@media (max-width: 600px) {
+    .main-nav {
+        justify-content: center;
+        text-align: center;
+    }
+
+    .nav-links {
+        justify-content: center;
+    }
+}
