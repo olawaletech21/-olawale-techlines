@@ -80,3 +80,32 @@ footer {
     padding: 25px;
     margin-top: 30px;
 }
+
+.hero {
+    text-align: center;
+    padding: 70px 20px;
+    margin: 20px;
+    background: linear-gradient(135deg, #071b38, #063c78, #050914);
+    border: 1px solid #168cff;
+    border-radius: 18px;
+}
+
+.hero h1 {
+    font-size: 30px;
+    font-weight: 800;
+}
+
+.hero h3 {
+    color: #ffffff;
+}
+
+.hero p {
+    color: #c5d8f0;
+    font-size: 16px;
+    margin: 20px 0;
+}
+
+.hero .btn {
+    display: inline-block;
+    margin-top: 15px;
+}
