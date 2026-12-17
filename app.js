@@ -45,15 +45,78 @@ async function loadListings(){
   } catch(e) {
     toast(e.message);
   }
-  renderListings();
-}
- const term=$("search").value.toLowerCase(),country=$("country").value,service=$("service").value;
- const rows=listings.filter(x=>(x.country+" "+x.service).toLowerCase().includes(term)&&(!country||x.country===country)&&(!service||x.service===service));
- $("country").innerHTML='<option value="">All countries</option>'+[...new Set(listings.map(x=>x.country))].sort().map(x=>`<option>${esc(x)}</option>`).join("");$("country").value=country;
- $("service").innerHTML='<option value="">All services</option>'+[...new Set(listings.map(x=>x.service))].sort().map(x=>`<option>${esc(x)}</option>`).join("");$("service").value=service;
- $("listings").innerHTML=rows.map(x=>`<article class="card"><div class="cardtop"><span class="flag">${esc(x.flag||"🌐")}</span><b>${esc(x.country)}</b><span class="tag">${esc(x.service)}</span></div><div class="price-row"><div class="price">${naira(x.price_kobo)}<small>per listing · NGN</small></div><button class="order" data-buy="${x.id}">Buy now →</button></div><div class="qty">${x.quantity} available · subject to confirmation</div></article>`).join("");
- $("empty").hidden=rows.length>0;
-}
+  function renderListings(){
+  const term=$("search").value.toLowerCase();
+  const country=$("country").value;
+  const service=$("service").value;
+
+  const countryOptions = [...catalogCountries]
+    .sort((a,b)=>a[0].localeCompare(b[0]));
+
+  $("country").innerHTML =
+    '<option value="">All countries</option>' +
+    countryOptions.map(([name,flag]) =>
+      `<option value="${esc(name)}">${flag} ${esc(name)}</option>`
+    ).join("");
+
+  $("country").value=country;
+
+  $("service").innerHTML =
+    '<option value="">All services</option>' +
+    catalogServices.map(name =>
+      `<option value="${esc(name)}">${esc(name)}</option>`
+    ).join("");
+
+  $("service").value=service;
+
+  const rows=listings.filter(x=>
+    (x.country+" "+x.service).toLowerCase().includes(term) &&
+    (!country||x.country===country) &&
+    (!service||x.service===service)
+  );
+
+  if(rows.length){
+    $("listings").innerHTML=rows.map(x=>`
+      <article class="card">
+        <div class="cardtop">
+          <span class="flag">${esc(x.flag||"🌐")}</span>
+          <b>${esc(x.country)}</b>
+          <span class="tag">${esc(x.service)}</span>
+        </div>
+        <div class="price-row">
+          <div class="price">
+            ${naira(x.price_kobo)}
+            <small>per listing · NGN</small>
+          </div>
+          <button class="order" data-buy="${x.id}">Buy now →</button>
+        </div>
+        <div class="qty">${x.quantity} available · subject to confirmation</div>
+      </article>
+    `).join("");
+  } else if(country || service || term){
+    const selectedCountry=catalogCountries.find(x=>x[0]===country);
+    $("listings").innerHTML=`
+      <article class="card">
+        <div class="cardtop">
+          <span class="flag">${selectedCountry?selectedCountry[1]:"🌐"}</span>
+          <b>${esc(country||"Selected countries")}</b>
+          <span class="tag">${esc(service||"Selected service")}</span>
+        </div>
+        <h3>Currently unavailable</h3>
+        <p>There is no stock for this selection right now. Please check again later.</p>
+      </article>
+    `;
+  } else {
+    $("listings").innerHTML=`
+      <article class="card">
+        <h3>Explore our global catalogue</h3>
+        <p>Select a country or service above to check availability.</p>
+      </article>
+    `;
+  }
+
+  $("empty").hidden=true;
+  }
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 $("search").oninput=renderListings;$("country").onchange=renderListings;$("service").onchange=renderListings;
 $("listings").onclick=async e=>{const b=e.target.closest("[data-buy]");if(!b)return;if(!user){toast("Please create an account or log in before ordering.");$("account").scrollIntoView({behavior:"smooth"});return}try{b.disabled=true;b.textContent="Starting…";const result=await api("/api/payments/initialize",{method:"POST",body:JSON.stringify({listingId:Number(b.dataset.buy)})});location.href=result.authorizationUrl}catch(err){toast(err.message);b.disabled=false;b.textContent="Buy now →"}};
