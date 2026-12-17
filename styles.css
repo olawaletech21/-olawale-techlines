@@ -230,3 +230,77 @@ footer {
         grid-template-columns: 1fr 1fr;
     }
 }
+
+/* OLAWALE TECHLINES - White & Blue Theme */
+
+body {
+    background: #f5f9ff;
+    color: #26364a;
+}
+
+header, nav, .main-nav {
+    background: #ffffff;
+    color: #123b70;
+    border-bottom: 1px solid #dce8f7;
+}
+
+h1, h2, h3 {
+    color: #0755b8;
+}
+
+.hero {
+    background: linear-gradient(135deg, #e8f3ff, #ffffff);
+    border: 1px solid #c5ddfa;
+}
+
+.hero h3 {
+    color: #0755b8;
+}
+
+.hero p {
+    color: #40546d;
+}
+
+.services, .support {
+    background: #ffffff;
+    color: #26364a;
+}
+
+.service-card, .stat-card, .panel, .card {
+    background: #ffffff;
+    color: #26364a;
+    border: 1px solid #d6e5f7;
+    box-shadow: 0 4px 15px rgba(20, 75, 140, 0.07);
+}
+
+.service-card p, .support p {
+    color: #52657c;
+}
+
+input, select, textarea {
+    background: #ffffff;
+    color: #26364a;
+    border: 1px solid #b9d1ed;
+}
+
+button, .btn, .cta {
+    background: #0866d6;
+    color: #ffffff;
+}
+
+footer {
+    background: #eaf3ff;
+    color: #34516f;
+}
+
+.stat-card h3 {
+    color: #34516f;
+}
+
+.stat-card p {
+    color: #0866d6;
+}
+
+a {
+    color: #0866d6;
+}
