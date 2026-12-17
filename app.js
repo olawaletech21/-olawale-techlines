@@ -143,7 +143,6 @@ document.querySelectorAll("[data-mode]").forEach(b=>{
       ?"Create account"
       :"Login";
   };
-});.forEach(b=>b.onclick=()=>{mode=b.dataset.mode;document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("active",x===b));$("nameWrap").hidden=mode!=="register";$("authForm").elements.password.autocomplete=mode==="login"?"current-password":"new-password"});
 $("authForm").onsubmit=async e=>{
   e.preventDefault();
 
