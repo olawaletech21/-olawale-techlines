@@ -1,5 +1,6 @@
 require("dotenv").config();
 console.log("Brevo API key loaded:", Boolean(process.env.BREVO_API_KEY));
+console.log("Test environment loaded:", process.env.TEST_ENV);
 const express = require("express");
 const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
