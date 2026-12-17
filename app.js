@@ -22,26 +22,76 @@ function updateAccount(){if(user){$("accountTitle").textContent="Welcome, "+user
 async function loadOrders(){if(!user)return;try{const rows=await api("/api/orders");$("orders").innerHTML=rows.map(o=>`<div class="order-row"><span><b>${esc(o.country)} · ${esc(o.service)}</b><br>Ref: ${esc(o.reference)} · ${naira(o.amount_kobo)}</span><span class="status">${esc(o.status)}</span></div>`).join("")||"No orders yet."}catch(e){toast(e.message)}}
 $("refreshOrders").onclick=loadOrders;
 $("adminTab").onclick=()=>{$("adminSection").hidden=false;$("adminSection").scrollIntoView({behavior:"smooth"});loadAdmin()};
-async function loadAdmin(){if(!user||user.role!=="admin")return;$("adminSection").hidden=false;try{const [inventory,orders]=await Promise.all([api("/api/admin/listings"),api("/api/orders")]);
-$("totalOrders").textContent = orders.length;
 
-$("totalStock").textContent = inventory.reduce(
-    (sum, item) => sum + Number(item.quantity || 0), 0
-);
+async function loadAdmin() {
+  if (!user || user.role !== "admin") return;
 
-$("activeListings").textContent = inventory.filter(
-    item => item.active
-).length;
+  $("adminSection").hidden = false;
 
-$("pendingOrders").textContent = orders.filter(
-    order => !["paid", "paid_stock_review", "fulfilled"].includes(order.status)
-).length;
-                                                                                                   $("adminInventory").innerHTML=inventory.map(x=>`<div class="inventory-row"><span>${esc(x.flag)} <b>${esc(x.country)}</b> · ${esc(x.service)} · ${naira(x.price_kobo)} · qty ${x.quantity} · ${x.active?"active":"hidden"}</span><span><button class="small" data-stock="${x.id}">Set stock</button> <button class="small" data-hide="${x.id}">${x.active?"Hide":"Show"}</button></span></div>`).join("");$("adminOrders").innerHTML=orders.map(o=>`<div class="order-row"><span><b>${esc(o.customer_name||"Customer")}</b> (${esc(o.customer_email||"")})<br>${esc(o.country)} · ${esc(o.service)} · ${esc(o.reference)} · ${naira(o.amount_kobo)}</span><span>${esc(o.status)} ${["paid","paid_stock_review"].includes(o.status)?`<button class="small" data-fulfil="${o.id}">Mark fulfilled</button>`:""}</span></div>`).join("")||"No orders yet."}catch(e){toast(e.message)}}
-$("addListing").onsubmit=async e=>{e.preventDefault();const body=Object.fromEntries(new FormData(e.target).entries());body.priceNaira=Number(body.priceNaira);body.quantity=Number(body.quantity);try{await api("/api/admin/listings",{method:"POST",body:JSON.stringify(body)});e.target.reset();toast("Listing added.");await loadAdmin();await loadListings()}catch(err){toast(err.message)}};
-$("adminInventory").onclick=async e=>{const stock=e.target.closest("[data-stock]"),hide=e.target.closest("[data-hide]");try{if(stock){const qty=prompt("Enter new available quantity (whole number):");if(qty===null)return;await api("/api/admin/listings/"+stock.dataset.stock,{method:"PATCH",body:JSON.stringify({quantity:Number(qty)})})}if(hide){const id=hide.dataset.hide;const row=(await api("/api/admin/listings")).find(x=>x.id===Number(id));await api("/api/admin/listings/"+id,{method:"PATCH",body:JSON.stringify({active:!row.active})})}await loadAdmin();await loadListings()}catch(err){toast(err.message)}};
-$("adminOrders").onclick=async e=>{const b=e.target.closest("[data-fulfil]");if(!b)return;const note=prompt("Optional fulfilment note (do not enter passwords or sensitive data):")||"";try{await api("/api/admin/orders/"+b.dataset.fulfil+"/fulfil",{method:"PATCH",body:JSON.stringify({note})});toast("Order marked fulfilled.");await loadAdmin();await loadOrders()}catch(err){toast(err.message)}};
-async function init(){ $("year").textContent=new Date().getFullYear();await loadListings();if(token){try{user=await api("/api/me");updateAccount();await loadOrders();if(user.role==="admin")await loadAdmin()}catch{token="";localStorage.removeItem("ot_token");updateAccount()}}else updateAccount();const p=new URLSearchParams(location.search);if(p.get("payment")==="verified")toast("Payment verified. Your order is recorded; fulfilment is manual.");if(p.get("payment")==="check")toast("Payment is being checked. Refresh your orders shortly.");if(p.has("payment"))history.replaceState({},document.title,"/")}
-init();
+  try {
+    const [inventory, orders, reviews] = await Promise.all([
+      api("/api/admin/listings"),
+      api("/api/orders"),
+      api("/api/admin/reviews")
+    ]);
+
+    $("totalOrders").textContent = orders.length;
+
+    $("totalStock").textContent = inventory.reduce(
+      (sum, item) => sum + Number(item.quantity || 0), 0
+    );
+
+    $("activeListings").textContent = inventory.filter(
+      item => item.active
+    ).length;
+
+    $("pendingOrders").textContent = orders.filter(
+      order => !["paid", "paid_stock_review", "fulfilled"].includes(order.status)
+    ).length;
+
+    $("adminInventory").innerHTML = inventory.map(x =>
+      `<div class="inventory-row">
+        <span>${esc(x.flag)} <b>${esc(x.country)}</b> ·
+        ${esc(x.service)} · ${naira(x.price_kobo)} ·
+        qty ${x.quantity} · ${x.active ? "active" : "hidden"}</span>
+        <span>
+          <button class="small" data-stock="${x.id}">Set stock</button>
+          <button class="small" data-hide="${x.id}">${x.active ? "Hide" : "Show"}</button>
+        </span>
+      </div>`
+    ).join("");
+
+    $("adminOrders").innerHTML = orders.map(o =>
+      `<div class="order-row">
+        <span><b>${esc(o.customer_name || "Customer")}</b>
+        (${esc(o.customer_email || "")})<br>
+        ${esc(o.country)} · ${esc(o.service)} ·
+        ${esc(o.reference)} · ${naira(o.amount_kobo)}</span>
+        <span>${esc(o.status)}
+        ${["paid", "paid_stock_review"].includes(o.status)
+          ? `<button class="small" data-fulfil="${o.id}">Mark fulfilled</button>`
+          : ""}
+        </span>
+      </div>`
+    ).join("") || "No orders yet.";
+
+    $("adminReviews").innerHTML = reviews.map(r =>
+      `<div class="review-card">
+        <b>${esc(r.customer_name)}</b>
+        <p>${"⭐".repeat(r.rating)}</p>
+        <p>${esc(r.comment)}</p>
+        <p>Status: ${esc(r.status)}</p>
+        ${r.status === "pending" ? `
+          <button class="small" data-approve-review="${r.id}">Approve</button>
+          <button class="small" data-reject-review="${r.id}">Reject</button>
+        ` : ""}
+      </div>`
+    ).join("") || "No customer reviews yet.";
+
+  } catch (e) {
+    toast(e.message);
+  }
+}
 
 // CUSTOMER REVIEWS
 async function loadReviews() {
