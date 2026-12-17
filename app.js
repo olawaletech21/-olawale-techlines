@@ -1,4 +1,40 @@
-let token=localStorage.getItem("ot_token")||"", user=null, mode="login", listings=[];
+let token=localStorage.getItem("ot_token")||"", user=null, mode="login", listings=[];const catalogCountries = [
+  ["Afghanistan","🇦🇫"],["Albania","🇦🇱"],["Algeria","🇩🇿"],["Andorra","🇦🇩"],
+  ["Angola","🇦🇴"],["Argentina","🇦🇷"],["Armenia","🇦🇲"],["Australia","🇦🇺"],
+  ["Austria","🇦🇹"],["Azerbaijan","🇦🇿"],["Bahrain","🇧🇭"],["Bangladesh","🇧🇩"],
+  ["Belgium","🇧🇪"],["Benin","🇧🇯"],["Botswana","🇧🇼"],["Brazil","🇧🇷"],
+  ["Bulgaria","🇧🇬"],["Burkina Faso","🇧🇫"],["Burundi","🇧🇮"],["Cambodia","🇰🇭"],
+  ["Cameroon","🇨🇲"],["Canada","🇨🇦"],["Chad","🇹🇩"],["Chile","🇨🇱"],
+  ["China","🇨🇳"],["Colombia","🇨🇴"],["Costa Rica","🇨🇷"],["Croatia","🇭🇷"],
+  ["Cyprus","🇨🇾"],["Czechia","🇨🇿"],["Denmark","🇩🇰"],["Egypt","🇪🇬"],
+  ["Ethiopia","🇪🇹"],["Finland","🇫🇮"],["France","🇫🇷"],["Germany","🇩🇪"],
+  ["Ghana","🇬🇭"],["Greece","🇬🇷"],["Hungary","🇭🇺"],["India","🇮🇳"],
+  ["Indonesia","🇮🇩"],["Iran","🇮🇷"],["Iraq","🇮🇶"],["Ireland","🇮🇪"],
+  ["Israel","🇮🇱"],["Italy","🇮🇹"],["Ivory Coast","🇨🇮"],["Jamaica","🇯🇲"],
+  ["Japan","🇯🇵"],["Jordan","🇯🇴"],["Kazakhstan","🇰🇿"],["Kenya","🇰🇪"],
+  ["Kuwait","🇰🇼"],["Lebanon","🇱🇧"],["Libya","🇱🇾"],["Malaysia","🇲🇾"],
+  ["Mexico","🇲🇽"],["Morocco","🇲🇦"],["Mozambique","🇲🇿"],["Nepal","🇳🇵"],
+  ["Netherlands","🇳🇱"],["New Zealand","🇳🇿"],["Niger","🇳🇪"],["Nigeria","🇳🇬"],
+  ["Norway","🇳🇴"],["Oman","🇴🇲"],["Pakistan","🇵🇰"],["Peru","🇵🇪"],
+  ["Philippines","🇵🇭"],["Poland","🇵🇱"],["Portugal","🇵🇹"],["Qatar","🇶🇦"],
+  ["Romania","🇷🇴"],["Russia","🇷🇺"],["Rwanda","🇷🇼"],["Saudi Arabia","🇸🇦"],
+  ["Senegal","🇸🇳"],["Serbia","🇷🇸"],["Singapore","🇸🇬"],["South Africa","🇿🇦"],
+  ["South Korea","🇰🇷"],["Spain","🇪🇸"],["Sri Lanka","🇱🇰"],["Sudan","🇸🇩"],
+  ["Sweden","🇸🇪"],["Switzerland","🇨🇭"],["Taiwan","🇹🇼"],["Tanzania","🇹🇿"],
+  ["Thailand","🇹🇭"],["Togo","🇹🇬"],["Tunisia","🇹🇳"],["Turkey","🇹🇷"],
+  ["Uganda","🇺🇬"],["Ukraine","🇺🇦"],["United Arab Emirates","🇦🇪"],
+  ["United Kingdom","🇬🇧"],["United States","🇺🇸"],["Uruguay","🇺🇾"],
+  ["Uzbekistan","🇺🇿"],["Venezuela","🇻🇪"],["Vietnam","🇻🇳"],["Zambia","🇿🇲"],
+  ["Zimbabwe","🇿🇼"]
+];
+
+const catalogServices = [
+  "WhatsApp","Telegram","Facebook","Instagram","TikTok","X (Twitter)",
+  "Google","Gmail","Microsoft","Outlook","Yahoo","Apple ID",
+  "Amazon","Snapchat","Discord","Signal","Viber","LINE",
+  "WeChat","LinkedIn","Pinterest","Reddit","Uber","Bolt",
+  "PayPal","Binance","Other services"
+];
 const $=id=>document.getElementById(id);
 const naira=kobo=>"₦"+(Number(kobo)/100).toLocaleString("en-NG",{maximumFractionDigits:0});
 function toast(msg){$("toast").textContent=msg;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",4000)}
