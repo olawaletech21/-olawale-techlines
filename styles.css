@@ -197,3 +197,36 @@ footer {
         justify-content: center;
     }
 }
+
+.dashboard-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin: 25px 0;
+}
+
+.stat-card {
+    background: linear-gradient(145deg, #10294a, #071326);
+    border: 1px solid #168cff;
+    border-radius: 14px;
+    padding: 20px;
+    text-align: center;
+}
+
+.stat-card h3 {
+    color: #c5d8f0;
+    font-size: 14px;
+}
+
+.stat-card p {
+    color: #168cff;
+    font-size: 30px;
+    font-weight: bold;
+    margin: 10px 0;
+}
+
+@media (max-width: 500px) {
+    .dashboard-stats {
+        grid-template-columns: 1fr 1fr;
+    }
+}
