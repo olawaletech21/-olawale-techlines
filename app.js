@@ -103,12 +103,12 @@ $("adminReviews").onclick = async e => {
   const status = approve ? "approved" : "rejected";
 
   try {
-    await api("/api/admin/reviews/" + button.dataset.approveReview ||
-      "/api/admin/reviews/" + button.dataset.rejectReview, {
-      method: "PATCH",
-      body: JSON.stringify({status})
-    });
+const reviewId = button.dataset.approveReview || button.dataset.rejectReview;
 
+await api("/api/admin/reviews/" + reviewId, {
+  method: "PATCH",
+  body: JSON.stringify({status})
+});
     toast("Review " + status + ".");
     await loadAdmin();
     await loadReviews();
