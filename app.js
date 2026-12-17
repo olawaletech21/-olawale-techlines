@@ -124,7 +124,26 @@ function renderListings(){
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 $("search").oninput=renderListings;$("country").onchange=renderListings;$("service").onchange=renderListings;
 $("listings").onclick=async e=>{const b=e.target.closest("[data-buy]");if(!b)return;if(!user){toast("Please create an account or log in before ordering.");$("account").scrollIntoView({behavior:"smooth"});return}try{b.disabled=true;b.textContent="Starting…";const result=await api("/api/payments/initialize",{method:"POST",body:JSON.stringify({listingId:Number(b.dataset.buy)})});location.href=result.authorizationUrl}catch(err){toast(err.message);b.disabled=false;b.textContent="Buy now →"}};
-document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{mode=b.dataset.mode;document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("active",x===b));$("nameWrap").hidden=mode!=="register";$("authForm").elements.password.autocomplete=mode==="login"?"current-password":"new-password"});
+document.querySelectorAll("[data-mode]").forEach(b=>{
+  b.onclick=()=>{
+    mode=b.dataset.mode;
+
+    document.querySelectorAll("[data-mode]").forEach(x=>{
+      x.classList.toggle("active",x===b);
+    });
+
+    $("nameWrap").hidden=mode!=="register";
+    $("verificationWrap").hidden=true;
+    $("verificationCode").required=false;
+    $("verificationCode").value="";
+    $("authForm").reset();
+    delete $("authForm").dataset.pendingEmail;
+
+    $("authSubmit").textContent=mode==="register"
+      ?"Create account"
+      :"Login";
+  };
+});.forEach(b=>b.onclick=()=>{mode=b.dataset.mode;document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("active",x===b));$("nameWrap").hidden=mode!=="register";$("authForm").elements.password.autocomplete=mode==="login"?"current-password":"new-password"});
 $("authForm").onsubmit=async e=>{
   e.preventDefault();
 
