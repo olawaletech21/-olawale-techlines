@@ -109,3 +109,36 @@ footer {
     display: inline-block;
     margin-top: 15px;
 }
+
+.services {
+    text-align: center;
+    padding: 35px 15px;
+}
+
+.services h2 {
+    font-size: 28px;
+    margin-bottom: 10px;
+}
+
+.service-card {
+    background: linear-gradient(145deg, #101f38, #081326);
+    border: 1px solid #087cff;
+    border-radius: 14px;
+    padding: 25px 15px;
+    margin: 18px auto;
+    max-width: 500px;
+    transition: 0.3s;
+}
+
+.service-card:hover {
+    transform: translateY(-5px);
+    border-color: #ffffff;
+}
+
+.service-card h3 {
+    color: #168cff;
+}
+
+.service-card p {
+    color: #c5d8f0;
+}
