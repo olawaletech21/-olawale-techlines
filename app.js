@@ -42,3 +42,46 @@ $("adminInventory").onclick=async e=>{const stock=e.target.closest("[data-stock]
 $("adminOrders").onclick=async e=>{const b=e.target.closest("[data-fulfil]");if(!b)return;const note=prompt("Optional fulfilment note (do not enter passwords or sensitive data):")||"";try{await api("/api/admin/orders/"+b.dataset.fulfil+"/fulfil",{method:"PATCH",body:JSON.stringify({note})});toast("Order marked fulfilled.");await loadAdmin();await loadOrders()}catch(err){toast(err.message)}};
 async function init(){ $("year").textContent=new Date().getFullYear();await loadListings();if(token){try{user=await api("/api/me");updateAccount();await loadOrders();if(user.role==="admin")await loadAdmin()}catch{token="";localStorage.removeItem("ot_token");updateAccount()}}else updateAccount();const p=new URLSearchParams(location.search);if(p.get("payment")==="verified")toast("Payment verified. Your order is recorded; fulfilment is manual.");if(p.get("payment")==="check")toast("Payment is being checked. Refresh your orders shortly.");if(p.has("payment"))history.replaceState({},document.title,"/")}
 init();
+
+// CUSTOMER REVIEWS
+async function loadReviews() {
+  try {
+    const reviews = await api("/api/reviews");
+    $("customerReviews").innerHTML = reviews.map(r => `
+      <div class="review-card">
+        <h3>${esc(r.customer_name)}</h3>
+        <p>${"⭐".repeat(r.rating)}</p>
+        <p>${esc(r.comment)}</p>
+      </div>
+    `).join("") || "<p>No reviews yet. Be the first to review us!</p>";
+  } catch (err) {
+    $("customerReviews").textContent = "Unable to load reviews.";
+  }
+}
+
+$("reviewForm").onsubmit = async e => {
+  e.preventDefault();
+
+  if (!user) {
+    toast("Please log in before submitting a review.");
+    $("account").scrollIntoView({behavior:"smooth"});
+    return;
+  }
+
+  const body = Object.fromEntries(new FormData(e.target).entries());
+  body.rating = Number(body.rating);
+
+  try {
+    await api("/api/reviews", {
+      method: "POST",
+      body: JSON.stringify(body)
+    });
+
+    e.target.reset();
+    toast("Review submitted! Waiting for admin approval.");
+  } catch (err) {
+    toast(err.message);
+  }
+};
+
+loadReviews();
