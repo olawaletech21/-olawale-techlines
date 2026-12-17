@@ -69,7 +69,26 @@ CREATE TABLE IF NOT EXISTS orders (
 
 const adminEmail = (process.env.ADMIN_EMAIL || "").trim().toLowerCase();
 const adminPassword = process.env.ADMIN_PASSWORD || "";
-if (adminEmail && adminPassword && !db.prepare("SELECT id FROM users WHERE email=?").get(adminEmail)) {
+if (adminEmail && adminPassword) {
+  const existing = db.prepare(
+    "SELECT id FROM users WHERE email=?"
+  ).get(adminEmail);
+
+  if (existing) {
+    db.prepare(
+      "UPDATE users SET role='admin' WHERE email=?"
+    ).run(adminEmail);
+  } else {
+    const hash = bcrypt.hashSync(adminPassword, 12);
+    db.prepare(
+      "INSERT INTO users(name,email,password_hash,role) VALUES(?,?,?,'admin')"
+    ).run(
+      process.env.ADMIN_NAME || "Administrator",
+      adminEmail,
+      hash
+    );
+  }
+}
   const hash = bcrypt.hashSync(adminPassword, 12);
   db.prepare("INSERT INTO users(name,email,password_hash,role) VALUES(?,?,?,'admin')")
     .run(process.env.ADMIN_NAME || "Administrator", adminEmail, hash);
