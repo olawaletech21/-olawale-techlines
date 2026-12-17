@@ -163,24 +163,136 @@ app.get("/api/listings", (req,res) => {
   res.json(rows);
 });
 
-app.post("/api/auth/register", async (req,res) => {
-  const name = cleanText(req.body.name,80);
-  const email = cleanText(req.body.email,160).toLowerCase();
+app.post("/api/auth/send-code", async (req, res) => {
+  const name = cleanText(req.body.name, 80);
+  const email = cleanText(req.body.email, 160).toLowerCase();
   const password = String(req.body.password || "");
+
   if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 10) {
-    return res.status(400).json({ error: "Enter your name, a valid email and a password of at least 10 characters." });
+    return res.status(400).json({error:"Enter your name, valid email and password of at least 10 characters."});
   }
+
+  if (!process.env.BREVO_API_KEY) {
+    return res.status(503).json({error:"Email service is not configured."});
+  }
+
+  if (db.prepare("SELECT id FROM users WHERE email=?").get(email)) {
+    return res.status(409).json({error:"An account with that email already exists."});
+  }
+
+  const code = String(crypto.randomInt(100000, 1000000));
+  const codeHash = crypto.createHash("sha256").update(email + ":" + code).digest("hex");
+  const passwordHash = await bcrypt.hash(password, 12);
+
   try {
-    const hash = await bcrypt.hash(password,12);
-    const result = db.prepare("INSERT INTO users(name,email,password_hash) VALUES(?,?,?)").run(name,email,hash);
-    const user = db.prepare("SELECT * FROM users WHERE id=?").get(result.lastInsertRowid);
-    res.status(201).json({ token: makeToken(user), user: safeUser(user) });
-  } catch (e) {
-    if (String(e.code).includes("SQLITE_CONSTRAINT")) return res.status(409).json({ error: "An account with that email already exists." });
-    res.status(500).json({ error: "Could not create your account." });
+    db.prepare(`
+      INSERT INTO email_verifications
+      (email,name,password_hash,code_hash,expires_at,attempts)
+      VALUES (?,?,?,?,?,0)
+      ON CONFLICT(email) DO UPDATE SET
+      name=excluded.name,
+      password_hash=excluded.password_hash,
+      code_hash=excluded.code_hash,
+      expires_at=excluded.expires_at,
+      attempts=0
+    `).run(name,email,passwordHash,codeHash,Date.now()+600000);
+
+    const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: {
+        "api-key": process.env.BREVO_API_KEY,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        sender: {name:"OLAWALE TECHLINES",email:"youngrichie7744@gmail.com"},
+        to: [{email}],
+        subject: "Your OLAWALE TECHLINES verification code",
+        textContent: `Your verification code is ${code}. It expires in 10 minutes.`
+      })
+    });
+
+    if (!response.ok) {
+      db.prepare("DELETE FROM email_verifications WHERE email=?").run(email);
+      return res.status(502).json({error:"Email could not be sent. Please try again."});
+    }
+
+    res.json({ok:true,message:"Verification code sent to your email."});
+  } catch (error) {
+    console.error("Email error:",error.message);
+    res.status(500).json({error:"Could not send verification code."});
   }
 });
+app.post("/api/auth/verify-code", async (req, res) => {
+  const email = cleanText(req.body.email, 160).toLowerCase();
+  const code = String(req.body.code || "").trim();
 
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !/^\d{6}$/.test(code)) {
+    return res.status(400).json({error:"Enter your email and 6-digit code."});
+  }
+
+  const pending = db.prepare(
+    "SELECT * FROM email_verifications WHERE email=?"
+  ).get(email);
+
+  if (!pending) {
+    return res.status(400).json({error:"Request a new code."});
+  }
+
+  if (Date.now() > pending.expires_at) {
+    db.prepare("DELETE FROM email_verifications WHERE email=?").run(email);
+    return res.status(400).json({error:"Code expired. Request a new one."});
+  }
+
+  if (pending.attempts >= 5) {
+    db.prepare("DELETE FROM email_verifications WHERE email=?").run(email);
+    return res.status(429).json({error:"Too many attempts. Request a new code."});
+  }
+
+  const submitted = crypto.createHash("sha256")
+    .update(email + ":" + code).digest("hex");
+
+  if (!crypto.timingSafeEqual(
+    Buffer.from(submitted, "hex"),
+    Buffer.from(pending.code_hash, "hex")
+  )) {
+    db.prepare(
+      "UPDATE email_verifications SET attempts=attempts+1 WHERE email=?"
+    ).run(email);
+
+    return res.status(400).json({error:"Incorrect verification code."});
+  }
+
+  try {
+    const createAccount = db.transaction(() => {
+      const result = db.prepare(
+        "INSERT INTO users(name,email,password_hash) VALUES(?,?,?)"
+      ).run(pending.name, email, pending.password_hash);
+
+      db.prepare(
+        "DELETE FROM email_verifications WHERE email=?"
+      ).run(email);
+
+      return db.prepare(
+        "SELECT * FROM users WHERE id=?"
+      ).get(result.lastInsertRowid);
+    });
+
+    const user = createAccount();
+
+    res.status(201).json({
+      token: makeToken(user),
+      user: safeUser(user)
+    });
+  } catch (error) {
+    if (String(error.code).includes("SQLITE_CONSTRAINT")) {
+      return res.status(409).json({
+        error:"An account with that email already exists."
+      });
+    }
+
+    res.status(500).json({error:"Could not create your account."});
+  }
+});
 app.post("/api/auth/login", async (req,res) => {
   const email = cleanText(req.body.email,160).toLowerCase();
   const password = String(req.body.password || "");
