@@ -142,3 +142,15 @@ footer {
 .service-card p {
     color: #c5d8f0;
 }
+.support {
+    text-align: center;
+    padding: 40px 20px;
+    margin: 20px;
+    background: #0b1428;
+    border: 1px solid #168cff;
+    border-radius: 15px;
+}
+
+.support p {
+    color: #c5d8f0;
+}
