@@ -296,5 +296,5 @@ app.patch("/api/admin/orders/:id/fulfil", auth, adminOnly, (req,res) => {
   res.json({ok:true});
 });
 
-app.get("*", (req,res) => res.sendFile(path.join(__dirname,"public","index.html")));
+app.get("*", (req,res) => res.sendFile(path.join(__dirname,"index.html")));
 app.listen(PORT,() => console.log(`Olawale Techlines running at ${BASE_URL}`));
